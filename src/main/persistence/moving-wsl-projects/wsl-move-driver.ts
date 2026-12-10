@@ -55,6 +55,8 @@ import {
   settleWslMoveWindowWriteHoldForCommit
 } from './quiescence/wsl-move-window-write-hold'
 
+import { runAsWslBridgeMove } from '../../wsl/host-lifecycle/wsl-bridge-offline'
+
 class WslMoveStop extends Error {}
 
 /** A terminal started in scope after the quiesce proved every one exited. */
@@ -73,14 +75,17 @@ export async function moveProjectsToWslHost(
   const migrationId = deps.newMigrationId()
   running.migrationId = migrationId
   // Anything unforeseen: back to zero without the host, which never resets a possible commit.
-  return reportWslMoveRunEnd(deps, request.distro, (tracked) =>
-    runMove(tracked, request, migrationId, running)
-      .catch((error: unknown) => putBack(tracked, null, migrationId, describe(error)))
-      .finally(() => {
-        releaseWslMoveRun(request.distro, running)
-        // Committed runs settled it in `finish`; any other end leaves the window as it was.
-        settleWslMoveWindowWriteHoldForCommit(false)
-      })
+  // The run may read a bridge project that is offline (slice 10): moving it is the way out.
+  return runAsWslBridgeMove(() =>
+    reportWslMoveRunEnd(deps, request.distro, (tracked) =>
+      runMove(tracked, request, migrationId, running)
+        .catch((error: unknown) => putBack(tracked, null, migrationId, describe(error)))
+        .finally(() => {
+          releaseWslMoveRun(request.distro, running)
+          // Committed runs settled it in `finish`; any other end leaves the window as it was.
+          settleWslMoveWindowWriteHoldForCommit(false)
+        })
+    )
   )
 }
 
