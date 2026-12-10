@@ -46,3 +46,4 @@ export type TuiAgent =
   | 'dsh' // DeepSeek Harness (`dsh`, launched through its `dsh-tui` terminal profile)
   | 'reasonix' // Reasonix (DeepSeek-native, `reasonix` CLI)
   | 'jcode'
+  | 'acpw' // ACPW (ACP session-keeping proxy: one session, hot-swappable backends)

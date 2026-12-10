@@ -107,6 +107,7 @@ const TUI_AGENT_CONFIG_SOURCE: Record<TuiAgent, TuiAgentConfigSource> = {
       'opencode-cmd-2-0-21-timed-warm-server'
     ]
   },
+  acpw: { detectCmd: 'acpw', promptInjectionMode: 'flag-prompt-interactive' },
   opencode2: {
     detectCmd: 'opencode2',
     // The private server inherits this pane's hook endpoint and identity.
@@ -185,10 +186,7 @@ const TUI_AGENT_CONFIG_SOURCE: Record<TuiAgent, TuiAgentConfigSource> = {
     suppressOscColorQueryReplies: true
   },
   aider: { detectCmd: 'aider', promptInjectionMode: 'stdin-after-start' },
-  goose: {
-    detectCmd: 'goose',
-    promptInjectionMode: 'stdin-after-start'
-  },
+  goose: { detectCmd: 'goose', promptInjectionMode: 'stdin-after-start' },
   amp: {
     detectCmd: 'amp',
     promptInjectionMode: 'stdin-after-start'
