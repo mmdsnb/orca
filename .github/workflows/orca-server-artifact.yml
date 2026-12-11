@@ -194,6 +194,7 @@ jobs:
             [ -f "dist/VERSION-$arch.txt" ] && files+=("dist/VERSION-$arch.txt")
           done
           gh release create "server-$GITHUB_RUN_NUMBER" "${files[@]}" \
+            --repo "$GITHUB_REPOSITORY" \
             --title "Server build $GITHUB_RUN_NUMBER" \
             --notes "commit $GITHUB_SHA" \
             --target "$GITHUB_SHA"
@@ -202,7 +203,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release list --limit 100 --json tagName |
+          gh release list --repo "$GITHUB_REPOSITORY" --limit 100 --json tagName |
             jq -r '.[].tagName' | grep -E '^server-[0-9]+$' |
             sed -E 's/^server-//' | sort -n | head -n -5 | sed 's/^/server-/' |
-            xargs -r -n1 gh release delete --yes --cleanup-tag
+            xargs -r -n1 gh release delete --repo "$GITHUB_REPOSITORY" --yes --cleanup-tag

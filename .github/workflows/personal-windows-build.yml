@@ -90,6 +90,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           gh release create "win-$env:GITHUB_RUN_NUMBER" `
+            --repo $env:GITHUB_REPOSITORY `
             dist\orca-windows-setup.exe `
             dist\orca-windows-setup.exe.sha256 `
             dist\VERSION.txt `
@@ -102,9 +103,9 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          $old = gh release list --limit 100 --json tagName |
+          $old = gh release list --repo $env:GITHUB_REPOSITORY --limit 100 --json tagName |
             ConvertFrom-Json |
             Where-Object { $_.tagName -match '^win-\d+$' } |
             Sort-Object { [int]($_.tagName -replace '^win-','') } -Descending |
             Select-Object -Skip 5
-          foreach ($release in $old) { gh release delete $release.tagName --yes --cleanup-tag }
+          foreach ($release in $old) { gh release delete $release.tagName --repo $env:GITHUB_REPOSITORY --yes --cleanup-tag }
