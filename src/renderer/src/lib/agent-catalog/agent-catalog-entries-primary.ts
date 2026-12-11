@@ -61,6 +61,12 @@ export function primaryAgentCatalogEntries(): AgentCatalogEntry[] {
       homepageUrl: 'https://opencode.ai/docs/cli/'
     },
     {
+      id: 'acpw',
+      label: translate('auto.lib.agent.catalog.acpw_label', 'ACPW'),
+      cmd: 'acpw',
+      homepageUrl: 'https://github.com/mmdsnb/acpw'
+    },
+    {
       id: 'mimo-code',
       label: translate('auto.lib.agent.catalog.mimo_code_label', 'MiMo Code'),
       cmd: 'mimo',
