@@ -65,7 +65,8 @@ export type DeviceSelfRpcContext = {
   /** A paired desktop's claimed Orca account; ignored for any other device. */
   declareOrcaAccount(
     account: DeclareOrcaAccountParams['account'],
-    clientInstanceId?: DeclareOrcaAccountParams['clientInstanceId']
+    clientInstanceId?: DeclareOrcaAccountParams['clientInstanceId'],
+    computer?: DeclareOrcaAccountParams['computer']
   ): void
   /** What this connection declared, so desktops sharing one paired row each name their own. */
   orcaAccount(): DeclareOrcaAccountParams['account']

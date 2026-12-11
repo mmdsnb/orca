@@ -229,8 +229,11 @@ export class RuntimeRpcMobileDevices extends RuntimeRpcRequestAdmission {
     connectionId: string
   ): Pick<DeviceSelfRpcContext, 'declareOrcaAccount' | 'orcaAccount' | 'clientInstanceId'> {
     return {
-      declareOrcaAccount: (account, clientInstanceId) => {
+      declareOrcaAccount: (account, clientInstanceId, computer) => {
         this.deviceRegistry?.setOrcaAccount(device.deviceId, account)
+        if (computer) {
+          this.deviceRegistry?.claimDeviceLabel(device.deviceId, computer)
+        }
         if (device.scope === 'runtime') {
           this.declaredDesktopClients.declareAccount(connectionId, {
             deviceId: device.deviceId,

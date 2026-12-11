@@ -148,7 +148,7 @@ export const PAIRING_METHODS = [
     share: 'not-shared',
     params: DeclareOrcaAccountParamsSchema,
     handler: (params, ctx) => {
-      ctx.deviceSelf?.declareOrcaAccount(params.account, params.clientInstanceId)
+      ctx.deviceSelf?.declareOrcaAccount(params.account, params.clientInstanceId, params.computer)
       return {}
     }
   }),

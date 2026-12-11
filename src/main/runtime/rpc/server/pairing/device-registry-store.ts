@@ -237,7 +237,7 @@ function pairedDevicesStructuralKeyOf(devices: readonly DeviceEntry[]): string {
 function pairedDevicesLabelsKeyOf(devices: readonly DeviceEntry[]): string {
   return JSON.stringify(
     devices
-      .filter((device) => isPairedMobileDevice(device))
+      .filter((device) => device.scope === 'runtime' || isPairedMobileDevice(device))
       .map((device) => [device.deviceId, device.name])
   )
 }

@@ -126,6 +126,20 @@ export class DeviceRegistrySightings extends DeviceRegistryStore {
     return true
   }
 
+  /** A paired desktop's own computer name, replacing the date placeholder its offer was minted with. */
+  claimDeviceLabel(deviceId: string, label: unknown): boolean {
+    const current = this.getDevice(deviceId)
+    if (current?.scope !== 'runtime') {
+      return false
+    }
+    const name = sanitizeDeviceLabel(label, '')
+    return (
+      name !== '' &&
+      name !== current.name &&
+      this.replaceRow(deviceId, (device) => ({ ...device, name }))
+    )
+  }
+
   private scheduleLastSeenFlush(delayMs: number): void {
     if (!this.pendingLastSeenFlush) {
       this.pendingLastSeenFlush = setTimeout(() => this.flushPendingLastSeen(), delayMs)

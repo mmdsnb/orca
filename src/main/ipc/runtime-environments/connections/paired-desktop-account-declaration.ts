@@ -27,10 +27,10 @@ type ControlRequest = (
 
 export function declarePairedDesktopAccount(request: ControlRequest): void {
   const userData = getAppEnvironment().getPath('userData')
+  const computer = sanitizeDeviceLabel(readComputerName(), '')
   let account: DeclaredAccount = null
   try {
     const id = connectorAccount(userData)
-    const computer = sanitizeDeviceLabel(readComputerName(), '')
     account = id
       ? {
           id,
@@ -42,7 +42,9 @@ export function declarePairedDesktopAccount(request: ControlRequest): void {
     // No readable profile: claim no account.
   }
   void pairedDesktopInstanceId(userData)
-    .then((clientInstanceId) => sendPairedDesktopAccount(request, account, clientInstanceId))
+    .then((clientInstanceId) =>
+      sendPairedDesktopAccount(request, account, clientInstanceId, computer)
+    )
     .catch(() => {
       // A socket that dropped before the answer declares again on its next ready.
     })
@@ -56,11 +58,16 @@ type DeclaredAccount = { id: string; name: string; computer?: string } | null
 export async function sendPairedDesktopAccount(
   request: ControlRequest,
   account: DeclaredAccount,
-  clientInstanceId: string
+  clientInstanceId: string,
+  computer = ''
 ): Promise<void> {
   const answer = await request(
     DECLARE_ORCA_ACCOUNT_METHOD,
-    { account, clientInstanceId },
+    {
+      account,
+      clientInstanceId,
+      ...(computer ? { computer } : {})
+    },
     DECLARE_TIMEOUT_MS
   )
   if (!answer.ok && answer.error.code === 'invalid_argument') {

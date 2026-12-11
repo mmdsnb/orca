@@ -18,7 +18,9 @@ export const DeclareOrcaAccountParamsSchema = lazyZodSchema(() =>
         .strict()
         .nullable(),
       // A random id per desktop installation: a phone it relays or pairs is named by its claim.
-      clientInstanceId: z.string().min(1).max(128).optional()
+      clientInstanceId: z.string().min(1).max(128).optional(),
+      // This computer's name; names a runtime row the host minted with a date placeholder.
+      computer: z.string().max(64).optional()
     })
     .strict()
 )
