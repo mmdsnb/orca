@@ -9,7 +9,7 @@ on:
       - work/acpw-agent
 
 permissions:
-  contents: write
+  contents: read
 
 concurrency:
   group: personal-windows-${{ github.ref }}
@@ -68,15 +68,6 @@ jobs:
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           pnpm exec electron-builder --config config/electron-builder.config.cjs --win --publish never
 
-      - uses: actions/upload-artifact@v7
-        with:
-          name: orca-windows-setup
-          path: |
-            dist/orca-windows-setup.exe
-            dist/*.yml
-          if-no-files-found: error
-          retention-days: 14
-
       - name: Checksum and metadata
         run: |
           $hash = (Get-FileHash dist\orca-windows-setup.exe -Algorithm SHA256).Hash
@@ -85,27 +76,13 @@ jobs:
           @("orca $version", "commit $env:GITHUB_SHA", "run $env:GITHUB_RUN_NUMBER") |
             Set-Content -Encoding ascii dist\VERSION.txt
 
-      - name: Publish GitHub release
-        env:
-          GH_TOKEN: ${{ secrets.ORCA_RELEASE_TOKEN || github.token }}
-        run: |
-          gh release create "win-$env:GITHUB_RUN_NUMBER" `
-            --repo $env:GITHUB_REPOSITORY `
-            dist\orca-windows-setup.exe `
-            dist\orca-windows-setup.exe.sha256 `
-            dist\VERSION.txt `
-            --title "Windows build $env:GITHUB_RUN_NUMBER" `
-            --notes "commit $env:GITHUB_SHA" `
-            --target $env:GITHUB_SHA
-
-      - name: Keep the last 5 Windows builds
-        continue-on-error: true
-        env:
-          GH_TOKEN: ${{ secrets.ORCA_RELEASE_TOKEN || github.token }}
-        run: |
-          $old = gh release list --repo $env:GITHUB_REPOSITORY --limit 100 --json tagName |
-            ConvertFrom-Json |
-            Where-Object { $_.tagName -match '^win-\d+$' } |
-            Sort-Object { [int]($_.tagName -replace '^win-','') } -Descending |
-            Select-Object -Skip 5
-          foreach ($release in $old) { gh release delete $release.tagName --repo $env:GITHUB_REPOSITORY --yes --cleanup-tag }
+      - uses: actions/upload-artifact@v7
+        with:
+          name: orca-windows-setup
+          path: |
+            dist/orca-windows-setup.exe
+            dist/orca-windows-setup.exe.sha256
+            dist/VERSION.txt
+            dist/*.yml
+          if-no-files-found: error
+          retention-days: 14
