@@ -87,7 +87,7 @@ jobs:
 
       - name: Publish GitHub release
         env:
-          GH_TOKEN: ${{ github.token }}
+          GH_TOKEN: ${{ secrets.ORCA_RELEASE_TOKEN || github.token }}
         run: |
           gh release create "win-$env:GITHUB_RUN_NUMBER" `
             --repo $env:GITHUB_REPOSITORY `
@@ -101,7 +101,7 @@ jobs:
       - name: Keep the last 5 Windows builds
         continue-on-error: true
         env:
-          GH_TOKEN: ${{ github.token }}
+          GH_TOKEN: ${{ secrets.ORCA_RELEASE_TOKEN || github.token }}
         run: |
           $old = gh release list --repo $env:GITHUB_REPOSITORY --limit 100 --json tagName |
             ConvertFrom-Json |
