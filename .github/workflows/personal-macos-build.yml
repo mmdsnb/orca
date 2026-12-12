@@ -1,0 +1,95 @@
+name: Personal macOS build
+
+# Personal fork: build an unsigned arm64 macOS disk image for a branch, without the
+# release channel plumbing (no Developer ID, no notarization, no publishing).
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - work/acpw-agent
+
+permissions:
+  contents: read
+
+concurrency:
+  group: personal-macos-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build-mac:
+    runs-on: macos-15
+    timeout-minutes: 120
+    env:
+      ORCA_BACKGROUND_LAUNCH: '1'
+      # Personal build: never look for a signing certificate.
+      CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+      NODE_OPTIONS: --max-old-space-size=4096
+    steps:
+      - uses: actions/checkout@v6
+
+      - name: Setup pnpm
+        uses: pnpm/setup@v2
+        with:
+          install: false
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v6
+        with:
+          node-version-file: package.json
+          cache: pnpm
+          cache-dependency-path: |
+            pnpm-lock.yaml
+            mobile/pnpm-lock.yaml
+
+      - name: Cache electron-builder downloads
+        uses: actions/cache@v5
+        with:
+          path: |
+            ~/Library/Caches/electron
+            ~/Library/Caches/electron-builder
+          key: personal-mac-eb-${{ hashFiles('pnpm-lock.yaml') }}
+          restore-keys: |
+            personal-mac-eb-
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      # out/mobile-web comes from the mobile install.
+      - uses: ./.github/actions/install-mobile-dependencies
+
+      # Skip `typecheck`: the fork's changes are additive agent wiring, and on a
+      # stock runner the checker's heap use competes with the 7 GB machine.
+      - name: Build app assets
+        run: pnpm build:desktop:assets
+
+      # Swift helper apps (computer use, menu bar, notification status, ...) are
+      # required extraResources; electron-builder does not compile them.
+      - name: Build macOS native helpers
+        run: pnpm build:native
+
+      - name: Package macOS app
+        run: |
+          set -euo pipefail
+          export ORCA_BUILD_COMMIT="$(git rev-parse --short=12 HEAD)"
+          export ORCA_LOCAL_BUILD_VERSION="$(node -p "require('./package.json').version")-local.$(date +%s).$ORCA_BUILD_COMMIT"
+          pnpm run ensure:electron-runtime
+          pnpm exec electron-builder --config config/electron-builder.config.cjs --mac dmg --arm64 --publish never
+
+      - name: Checksum and metadata
+        run: |
+          set -euo pipefail
+          hash="$(shasum -a 256 dist/orca-macos-arm64.dmg | cut -d' ' -f1)"
+          echo "$hash  orca-macos-arm64.dmg" > dist/orca-macos-arm64.dmg.sha256
+          version="$(node -p "require('./package.json').version")"
+          printf 'orca %s\ncommit %s\nrun %s\n' "$version" "$GITHUB_SHA" "$GITHUB_RUN_NUMBER" > dist/VERSION.txt
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: orca-macos-arm64
+          path: |
+            dist/orca-macos-arm64.dmg
+            dist/orca-macos-arm64.dmg.sha256
+            dist/VERSION.txt
+            dist/*.yml
+          if-no-files-found: error
+          retention-days: 14
