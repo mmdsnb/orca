@@ -121,6 +121,8 @@ export const uiClipboardAndWindowControlsApi = {
     forStructuredChat?: boolean
     /** A marked notes image to save in place of the clipboard's image. */
     png?: Uint8Array
+    /** The name `png` is saved under. */
+    fileName?: string
     eventImageBytes?: Uint8Array
   }): Promise<string | null> => ipcRenderer.invoke('clipboard:saveImageAsTempFile', args),
   savePastedTextAsFile: (args: {
@@ -157,8 +159,12 @@ export const uiClipboardAndWindowControlsApi = {
       mode: options?.mode === 'paste-and-match-style' ? 'paste-and-match-style' : 'paste'
     })
   },
-  performNativeSelectionAction: (action: 'copy' | 'select-all'): void => {
-    ipcRenderer.send('ui:performNativeSelectionAction', action)
+  performNativeSelectionAction: async (action: 'copy' | 'select-all'): Promise<boolean> => {
+    try {
+      return (await ipcRenderer.invoke('ui:performNativeSelectionAction', action)) === true
+    } catch {
+      return false
+    }
   },
   writeClipboardFile: (
     args:
