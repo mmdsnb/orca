@@ -2,11 +2,9 @@ name: Personal macOS build
 
 # Personal fork: build an unsigned arm64 macOS disk image for a branch, without the
 # release channel plumbing (no Developer ID, no notarization, no publishing).
+# Dispatch only: pushes must not burn macOS runner minutes.
 on:
   workflow_dispatch:
-  push:
-    branches:
-      - work/acpw-agent
 
 permissions:
   contents: read

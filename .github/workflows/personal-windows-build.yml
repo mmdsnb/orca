@@ -2,11 +2,9 @@ name: Personal Windows build
 
 # Personal fork: build an unsigned Windows installer for a branch, without the
 # release channel plumbing (no SignPath, no orca-adhoc token, no publishing).
+# Dispatch only: pushes must not rebuild every client.
 on:
   workflow_dispatch:
-  push:
-    branches:
-      - work/acpw-agent
 
 permissions:
   contents: read
