@@ -1,6 +1,6 @@
 import { join } from 'node:path'
 import type { AcpLaunchSpec } from '../acp/launch/acp-launch-contract'
-import { GENERIC_ACP_DIALECT } from '../acp/acp-dialects/acp-dialect'
+import type { AcpDialect } from '../acp/acp-dialects/acp-dialect'
 import { deliverAppendSystemPromptFileInstructions } from '../acp/launch/acp-instructions'
 import { directoryAccountBinding } from '../acp/launch/acp-account-binding'
 import type { StructuredAgentSessionHistory } from '../native-chat/conversation-adoption/structured-agent-cli-conversations'
@@ -14,12 +14,17 @@ const ACPW_SESSION_HISTORY: StructuredAgentSessionHistory = {
   parseResumeArgs: () => null
 }
 
+// ACPW reports thought_level only for the running model; probe the others when picked.
+export const ACPW_ACP_DIALECT: AcpDialect = {
+  probesModelEfforts: 'on-demand'
+}
+
 export const ACPW_LAUNCH_SPEC: AcpLaunchSpec = {
   agent: 'acpw',
   command: 'acpw',
   args: () => ['acp'],
   env: {},
-  dialect: GENERIC_ACP_DIALECT,
+  dialect: ACPW_ACP_DIALECT,
   loginCommand: [],
   // `acpw` reads its data directory from ACPW_HOME (`$XDG_DATA_HOME/acpw` by default).
   account: directoryAccountBinding('ACPW_HOME', (homePath) =>
