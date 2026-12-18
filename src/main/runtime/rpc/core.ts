@@ -134,8 +134,8 @@ export type RpcRequest = {
   executionHost?: unknown
   // Untrusted: the binary channel this stream's frames ride (runtime-binary-channel.ts).
   binaryChannel?: unknown
-  // What the stream on that channel would have declared on a socket of its own.
   binaryChannelCapabilities?: unknown
+  stream?: boolean
 }
 
 export type LegacyCoordinatorAuthorityProof = Readonly<{
@@ -152,6 +152,8 @@ export type RpcContext = {
   signal?: AbortSignal
   // Cleanup is socket-scoped so sibling sockets sharing a device token survive.
   connectionId?: string
+  // Local Electron full-window key ('main' or UUID); absent for phones, paired desktops, agents, and CLI.
+  windowKey?: string
   // An unsubscribe cannot retire a registration created after its dispatch began.
   subscriptionRegistrationVersion?: number
   structuredAgentCliSourceEvidence?: StructuredAgentCliSourceEvidence
@@ -312,7 +314,7 @@ export function defineStreamingMethod<TName extends string, TSchema extends ZodT
   return { ...spec, stream: true }
 }
 
-type RpcMethodWithParams<P> = {
+type RpcMethodBase<P> = {
   readonly name: string
   readonly permission: RpcMethodPermission
   readonly share: RpcMethodShare
@@ -320,25 +322,21 @@ type RpcMethodWithParams<P> = {
   readonly requires?: OrcadFeatureRequirement<P>
   // Set only by defineOrchestrationMethod, whose checked handler the registry requires.
   readonly orchestrationAccess?: OrchestrationMethodAccessDeclaration
+}
+
+type RpcMethodWithParams<P> = RpcMethodBase<P> & {
   readonly answersLayoutWrite?: true
   readonly handler: (params: P, ctx: RpcContext) => unknown
 }
 
-type RpcStreamingMethodWithParams<P> = {
-  readonly name: string
-  readonly permission: RpcMethodPermission
-  readonly share: RpcMethodShare
-  readonly params: ZodType | null
-  readonly requires?: OrcadFeatureRequirement<P>
-  readonly orchestrationAccess?: OrchestrationMethodAccessDeclaration
+type RpcStreamingMethodWithParams<P> = RpcMethodBase<P> & {
   readonly stream: true
   readonly handler: (params: P, ctx: RpcContext, emit: (result: unknown) => void) => Promise<void>
 }
 
 // never makes declarations supertypes of parsed handlers until registry erasure.
 export type RpcMethodDeclaration = RpcMethodWithParams<never>
-type RpcStreamingMethodDeclaration = RpcStreamingMethodWithParams<never>
-export type RpcAnyMethodDeclaration = RpcMethodDeclaration | RpcStreamingMethodDeclaration
+export type RpcAnyMethodDeclaration = RpcMethodDeclaration | RpcStreamingMethodWithParams<never>
 
 // The erased registry accepts unknown; the dispatcher always parses before invoking handlers.
 export type RpcMethod = RpcMethodWithParams<unknown>
@@ -348,7 +346,7 @@ type RpcAnyMethod = RpcMethod | RpcStreamingMethod
 // Erasure drops params types while preserving one-shot versus streaming dispatch.
 export function eraseRpcMethods(methods: readonly RpcMethodDeclaration[]): readonly RpcMethod[]
 export function eraseRpcMethods(
-  methods: readonly RpcStreamingMethodDeclaration[]
+  methods: readonly RpcStreamingMethodWithParams<never>[]
 ): readonly RpcStreamingMethod[]
 export function eraseRpcMethods(
   methods: readonly RpcAnyMethodDeclaration[]
