@@ -172,7 +172,7 @@ jobs:
 
       - name: Clean up personal signing keychain
         if: always() && env.ORCA_PERSONAL_SIGNING_ENABLED == 'true'
+        timeout-minutes: 2
         run: |
           security delete-keychain "$ORCA_PERSONAL_SIGNING_KC" || true
-          sudo security remove-trusted-cert -d "$ORCA_PERSONAL_SIGNING_CERT_PEM" || true
           rm -f "$ORCA_PERSONAL_SIGNING_P12" "$ORCA_PERSONAL_SIGNING_CERT_PEM"
