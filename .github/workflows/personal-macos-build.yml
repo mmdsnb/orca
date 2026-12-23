@@ -17,7 +17,7 @@ concurrency:
 
 jobs:
   build-mac:
-    runs-on: macos-26
+    runs-on: macos-15
     timeout-minutes: 120
     env:
       ORCA_BACKGROUND_LAUNCH: '1'
